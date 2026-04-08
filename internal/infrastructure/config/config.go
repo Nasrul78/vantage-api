@@ -5,20 +5,24 @@ import (
 	"os"
 )
 
+// Config holds the entire application configuration.
 type Config struct {
 	App AppConfig
 	DB  DBConfig
 }
 
+// AppConfig define the application configuration.
 type AppConfig struct {
 	Env  string
 	Port string
 }
 
+// DBConfig define the database connection configuration.
 type DBConfig struct {
 	URL string
 }
 
+// Load reads the configuration from the environment variables.
 func Load() (*Config, error) {
 	cfg := &Config{}
 
@@ -34,6 +38,7 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
+// MustLoad calls Load and panics if there is an error.
 func MustLoad() *Config {
 	cfg, err := Load()
 	if err != nil {
@@ -42,6 +47,7 @@ func MustLoad() *Config {
 	return cfg
 }
 
+// getEnv gets the environment variable by key, or returns the fallback value.
 func getEnv(key, fallback string) string {
 	if value, ok := os.LookupEnv(key); ok {
 		return value
@@ -49,6 +55,7 @@ func getEnv(key, fallback string) string {
 	return fallback
 }
 
+// requireEnv gets the environment variable by key, or returns an error if it is not set.
 func requireEnv(key string) (string, error) {
 	value := os.Getenv(key)
 	if value == "" {

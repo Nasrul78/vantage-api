@@ -9,10 +9,12 @@ import (
 	"github.com/nasrul78/vantage/internal/infrastructure/config"
 )
 
+// DB holds the database connection pool.
 type DB struct {
 	Pool *pgxpool.Pool
 }
 
+// New creates a new database connection pool.
 func New(ctx context.Context, cfg config.DBConfig) (*DB, error) {
 	pool, err := pgxpool.New(ctx, cfg.URL)
 	if err != nil {
@@ -26,6 +28,7 @@ func New(ctx context.Context, cfg config.DBConfig) (*DB, error) {
 	return &DB{Pool: pool}, nil
 }
 
+// Close closes the database connection pool.
 func (db *DB) Close() {
 	if db.Pool != nil {
 		db.Pool.Close()
