@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Config holds the entire application configuration.
@@ -13,8 +14,9 @@ type Config struct {
 
 // AppConfig defines the application configuration.
 type AppConfig struct {
-	Env  string
-	Port string
+	Env            string
+	Port           string
+	AllowedOrigins []string
 }
 
 // DBConfig defines the database connection configuration.
@@ -28,6 +30,12 @@ func Load() (*Config, error) {
 
 	cfg.App.Env = getEnv("APP_ENV", "development")
 	cfg.App.Port = getEnv("APP_PORT", "8080")
+	cfg.App.AllowedOrigins = strings.Split(getEnv("APP_ALLOWED_ORIGINS", "http://localhost:3000"), ",")
+	for _, origin := range cfg.App.AllowedOrigins {
+		if origin == "*" {
+			panic("AllowedOrigins cannot be '*' when AllowCredentials is true")
+		}
+	}
 
 	var err error
 	cfg.DB.URL, err = requireEnv("DB_URL")

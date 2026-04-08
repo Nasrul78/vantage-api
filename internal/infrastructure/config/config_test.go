@@ -12,6 +12,7 @@ func TestLoad(t *testing.T) {
 	t.Run("success with all envs set", func(t *testing.T) {
 		t.Setenv("APP_ENV", "test")
 		t.Setenv("APP_PORT", "8080")
+		t.Setenv("APP_ALLOWED_ORIGINS", "http://localhost:3000")
 		t.Setenv("DB_URL", "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable")
 
 		cfg, err := config.Load()
@@ -19,12 +20,14 @@ func TestLoad(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, "test", cfg.App.Env)
 		assert.Equal(t, "8080", cfg.App.Port)
+		assert.Equal(t, "http://localhost:3000", cfg.App.AllowedOrigins)
 		assert.Equal(t, "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable", cfg.DB.URL)
 	})
 
 	t.Run("app config defaults", func(t *testing.T) {
 		t.Setenv("APP_ENV", "")
 		t.Setenv("APP_PORT", "")
+		t.Setenv("APP_ALLOWED_ORIGINS", "")
 		t.Setenv("DB_URL", "unused") // Required to prevent panic; not under test here
 
 		cfg, err := config.Load()
@@ -32,6 +35,7 @@ func TestLoad(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, "development", cfg.App.Env)
 		assert.Equal(t, "8080", cfg.App.Port)
+		assert.Equal(t, "http://localhost:3000", cfg.App.AllowedOrigins)
 	})
 }
 
