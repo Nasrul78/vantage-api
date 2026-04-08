@@ -11,7 +11,7 @@ import (
 
 // DB holds the database connection pool.
 type DB struct {
-	Pool *pgxpool.Pool
+	pool *pgxpool.Pool
 }
 
 // New creates a new database connection pool.
@@ -22,20 +22,21 @@ func New(ctx context.Context, cfg *config.DBConfig) (*DB, error) {
 	}
 
 	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
 		return nil, fmt.Errorf("failed to ping database: %w", err)
 	}
 
-	return &DB{Pool: pool}, nil
+	return &DB{pool: pool}, nil
 }
 
 // Ping checks if the database connection is healthy.
 func (db *DB) Ping(ctx context.Context) error {
-	return db.Pool.Ping(ctx)
+	return db.pool.Ping(ctx)
 }
 
 // Close closes the database connection pool.
 func (db *DB) Close() {
-	if db.Pool != nil {
-		db.Pool.Close()
+	if db.pool != nil {
+		db.pool.Close()
 	}
 }
