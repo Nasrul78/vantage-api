@@ -15,7 +15,7 @@ type DB struct {
 }
 
 // New creates a new database connection pool.
-func New(ctx context.Context, cfg config.DBConfig) (*DB, error) {
+func New(ctx context.Context, cfg *config.DBConfig) (*DB, error) {
 	pool, err := pgxpool.New(ctx, cfg.URL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create connection pool: %w", err)
@@ -26,6 +26,11 @@ func New(ctx context.Context, cfg config.DBConfig) (*DB, error) {
 	}
 
 	return &DB{Pool: pool}, nil
+}
+
+// Ping checks if the database connection is healthy.
+func (db *DB) Ping(ctx context.Context) error {
+	return db.Pool.Ping(ctx)
 }
 
 // Close closes the database connection pool.
