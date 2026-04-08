@@ -20,7 +20,7 @@ func TestLoad(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, "test", cfg.App.Env)
 		assert.Equal(t, "8080", cfg.App.Port)
-		assert.Equal(t, "http://localhost:3000", cfg.App.AllowedOrigins)
+		assert.Equal(t, []string{"http://localhost:3000"}, cfg.App.AllowedOrigins)
 		assert.Equal(t, "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable", cfg.DB.URL)
 	})
 
@@ -35,7 +35,7 @@ func TestLoad(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, "development", cfg.App.Env)
 		assert.Equal(t, "8080", cfg.App.Port)
-		assert.Equal(t, "http://localhost:3000", cfg.App.AllowedOrigins)
+		assert.Equal(t, []string{"http://localhost:3000"}, cfg.App.AllowedOrigins)
 	})
 }
 
