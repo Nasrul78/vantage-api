@@ -56,7 +56,7 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
-// requireEnv gets the environment variable by key, or returns an error if it is not set.
+// requireEnv gets the environment variable by key, or returns an error if it is not set or empty.
 func requireEnv(key string) (string, error) {
 	value, ok := os.LookupEnv(key)
 	if !ok {

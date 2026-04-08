@@ -25,7 +25,7 @@ func TestLoad(t *testing.T) {
 	t.Run("app config defaults", func(t *testing.T) {
 		t.Setenv("APP_ENV", "")
 		t.Setenv("APP_PORT", "")
-		t.Setenv("DB_URL", "unused") // Unset DB_URL will cause panic
+		t.Setenv("DB_URL", "unused") // Required to prevent panic; not under test here
 
 		cfg, err := config.Load()
 

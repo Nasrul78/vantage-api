@@ -78,6 +78,8 @@ func TestClose(t *testing.T) {
 	}
 
 	t.Run("pool rejects ping after close", func(t *testing.T) {
+		// Don't use newTestDB here because we need to control when Close() is called
+		// and newTestDB registers a cleanup that would double-close the connection.
 		cfg := config.MustLoad()
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
