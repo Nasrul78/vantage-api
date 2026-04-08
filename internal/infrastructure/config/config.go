@@ -30,7 +30,7 @@ func Load() (*Config, error) {
 	cfg.App.Port = getEnv("APP_PORT", "8080")
 
 	var err error
-	cfg.DB.URL, err = requireEnv("DATABASE_URL")
+	cfg.DB.URL, err = requireEnv("DB_URL")
 	if err != nil {
 		return nil, err
 	}
