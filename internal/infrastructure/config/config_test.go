@@ -1,7 +1,6 @@
 package config_test
 
 import (
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,26 +8,24 @@ import (
 	"github.com/nasrul78/vantage/internal/infrastructure/config"
 )
 
-func setRequiredEnvs(t *testing.T) {
-	t.Helper()
-	t.Setenv("APP_ENV", "test")
-	t.Setenv("APP_PORT", "8080")
-	t.Setenv("DATABASE_URL", "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable")
-}
-
 func TestLoad(t *testing.T) {
 	t.Run("success with all envs set", func(t *testing.T) {
-		setRequiredEnvs(t)
+		t.Setenv("APP_ENV", "test")
+		t.Setenv("APP_PORT", "8080")
+		t.Setenv("DB_URL", "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable")
 
 		cfg, err := config.Load()
 
 		assert.NoError(t, err)
 		assert.Equal(t, "test", cfg.App.Env)
 		assert.Equal(t, "8080", cfg.App.Port)
+		assert.Equal(t, "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable", cfg.DB.URL)
 	})
 
 	t.Run("app config defaults", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "postgres://vantage:vantage@localhost:5432/vantage?sslmode=disable")
+		t.Setenv("APP_ENV", "")
+		t.Setenv("APP_PORT", "")
+		t.Setenv("DB_URL", "unused") // Unset DB_URL will cause panic
 
 		cfg, err := config.Load()
 
@@ -40,22 +37,16 @@ func TestLoad(t *testing.T) {
 
 func TestMustLoad(t *testing.T) {
 	t.Run("fails on missing required env", func(t *testing.T) {
-		os.Clearenv()
-
-		defer func() {
-			assert.NotNil(t, recover())
-		}()
-
-		config.MustLoad()
+		assert.Panics(t, func() {
+			config.MustLoad()
+		})
 	})
 
 	t.Run("fails on empty required env", func(t *testing.T) {
-		t.Setenv("DATABASE_URL", "")
+		t.Setenv("DB_URL", "")
 
-		defer func() {
-			assert.NotNil(t, recover())
-		}()
-
-		config.MustLoad()
+		assert.Panics(t, func() {
+			config.MustLoad()
+		})
 	})
 }
