@@ -31,6 +31,9 @@ func New(ctx context.Context, cfg *config.DBConfig) (*DB, error) {
 
 // Ping checks if the database connection is healthy.
 func (db *DB) Ping(ctx context.Context) error {
+	if db == nil || db.pool == nil {
+		return fmt.Errorf("database pool is not initialized")
+	}
 	return db.pool.Ping(ctx)
 }
 
