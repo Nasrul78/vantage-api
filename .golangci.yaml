@@ -1,0 +1,41 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gocritic
+
+linters:
+  disable-all: true
+  enable:
+    - gofumpt
+    - gci
+    - revive
+    - misspell
+    - errcheck
+    - govet
+    - staticcheck
+    - typecheck
+    - bodyclose
+    - unused
+    - gocritic
+
+linters-settings:
+  gci:
+    sections:
+      - standard
+      - default
+      - prefix(github.com/nasrul78/vantage)
+  gofumpt:
+    extra-rules: true
+  revive:
+    severity: warning
+    rules:
+      - name: exported
