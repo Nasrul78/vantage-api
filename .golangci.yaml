@@ -36,6 +36,8 @@ linters-settings:
       - standard
       - default
       - prefix(github.com/nasrul78/vantage)
+  gocyclo:
+    min-complexity: 15
   gofumpt:
     extra-rules: true
   revive:
