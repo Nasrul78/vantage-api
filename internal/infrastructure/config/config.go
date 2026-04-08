@@ -11,13 +11,13 @@ type Config struct {
 	DB  DBConfig
 }
 
-// AppConfig define the application configuration.
+// AppConfig defines the application configuration.
 type AppConfig struct {
 	Env  string
 	Port string
 }
 
-// DBConfig define the database connection configuration.
+// DBConfig defines the database connection configuration.
 type DBConfig struct {
 	URL string
 }
@@ -49,17 +49,21 @@ func MustLoad() *Config {
 
 // getEnv gets the environment variable by key, or returns the fallback value.
 func getEnv(key, fallback string) string {
-	if value, ok := os.LookupEnv(key); ok {
-		return value
+	value, ok := os.LookupEnv(key)
+	if !ok || value == "" {
+		return fallback
 	}
-	return fallback
+	return value
 }
 
 // requireEnv gets the environment variable by key, or returns an error if it is not set.
 func requireEnv(key string) (string, error) {
-	value := os.Getenv(key)
-	if value == "" {
+	value, ok := os.LookupEnv(key)
+	if !ok {
 		return "", fmt.Errorf("required env var %q is not set", key)
+	}
+	if value == "" {
+		return "", fmt.Errorf("required env var %q is empty", key)
 	}
 	return value, nil
 }
