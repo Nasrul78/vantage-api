@@ -26,6 +26,9 @@ linters:
     - bodyclose
     - unused
     - gocritic
+    - gosec
+    - goconst
+    - gocyclo
 
 linters-settings:
   gci:
@@ -39,3 +42,8 @@ linters-settings:
     severity: warning
     rules:
       - name: exported
+      - name: var-naming
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: if-return
