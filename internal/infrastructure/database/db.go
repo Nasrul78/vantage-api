@@ -29,6 +29,11 @@ func New(ctx context.Context, cfg *config.DBConfig) (*DB, error) {
 	return &DB{pool: pool}, nil
 }
 
+// Pool exposes the underlying pgxpool connection to allow query execution.
+func (db *DB) Pool() *pgxpool.Pool {
+	return db.pool
+}
+
 // Ping checks if the database connection is healthy.
 func (db *DB) Ping(ctx context.Context) error {
 	if db == nil || db.pool == nil {
