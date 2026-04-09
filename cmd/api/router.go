@@ -6,19 +6,17 @@ import (
 	"github.com/go-chi/cors"
 
 	"github.com/nasrul78/vantage/internal/domain/health"
-	"github.com/nasrul78/vantage/internal/infrastructure/config"
-	"github.com/nasrul78/vantage/internal/infrastructure/database"
 	chimiddleware "github.com/nasrul78/vantage/internal/infrastructure/middleware"
 )
 
 // setupRouter initializes the router.
-func setupRouter(cfg *config.Config, db *database.DB) *chi.Mux {
+func setupRouter(deps *Dependencies) *chi.Mux {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   cfg.App.AllowedOrigins,
+		AllowedOrigins:   deps.Config.App.AllowedOrigins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
 		ExposedHeaders:   []string{"Link", "X-Request-Id"},
@@ -30,7 +28,7 @@ func setupRouter(cfg *config.Config, db *database.DB) *chi.Mux {
 	r.Use(chimiddleware.RequestLogger)
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/health", health.Handler(db))
+		r.Get("/health", health.Handler(deps.DB))
 	})
 
 	return r

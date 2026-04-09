@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -27,20 +28,24 @@ func setupServer(cfg *config.Config, r http.Handler) *http.Server {
 
 // serve starts the server and handles graceful shutdown.
 func serve(srv *http.Server) error {
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	errCh := make(chan error, 1)
 
 	go func() {
 		slog.Info("server starting", "addr", srv.Addr)
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			slog.Error("failed to start server", "error", err)
-			quit <- syscall.SIGTERM
+		if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
 		}
 	}()
 
-	<-quit
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
-	slog.Info("shutting down server")
+	select {
+	case err := <-errCh:
+		return fmt.Errorf("server error: %w", err)
+	case sig := <-quit:
+		slog.Info("shutdown signal received", "signal", sig)
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -50,6 +55,5 @@ func serve(srv *http.Server) error {
 	}
 
 	slog.Info("server exited properly")
-
 	return nil
 }

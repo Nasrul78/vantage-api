@@ -6,9 +6,19 @@ import (
 	"os"
 
 	"github.com/nasrul78/vantage/internal/infrastructure/config"
+	"github.com/nasrul78/vantage/internal/infrastructure/database"
 )
 
+// version is injected at build time via:
+//
+//	go build -ldflags "-X main.version=$(git rev-parse --short HEAD)" ./cmd/api
 var version = "dev"
+
+// Dependencies holds all shared services passed into the router and handlers.
+type Dependencies struct {
+	Config *config.Config
+	DB     *database.DB
+}
 
 // main is the entry point of the application.
 func main() {
@@ -20,9 +30,9 @@ func main() {
 
 // run initializes the application and starts the server.
 func run() error {
-	setupLogger()
-
 	cfg := config.MustLoad()
+	setupLogger(cfg.App.Env)
+
 	slog.Info("starting application", "env", cfg.App.Env, "version", version)
 
 	db, err := setupDatabase(cfg)
@@ -31,8 +41,9 @@ func run() error {
 	}
 	defer db.Close()
 
-	r := setupRouter(cfg, db)
-	srv := setupServer(cfg, r)
+	deps := &Dependencies{Config: cfg, DB: db}
 
+	r := setupRouter(deps)
+	srv := setupServer(cfg, r)
 	return serve(srv)
 }
