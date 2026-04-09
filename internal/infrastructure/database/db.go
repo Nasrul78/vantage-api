@@ -44,7 +44,7 @@ func (db *DB) Ping(ctx context.Context) error {
 
 // Close closes the database connection pool.
 func (db *DB) Close() {
-	if db.pool != nil {
+	if db != nil && db.pool != nil {
 		db.pool.Close()
 	}
 }

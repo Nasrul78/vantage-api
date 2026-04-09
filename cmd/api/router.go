@@ -23,9 +23,9 @@ func setupRouter(deps *Dependencies) *chi.Mux {
 		AllowCredentials: true,
 		MaxAge:           300,
 	}))
-	r.Use(middleware.Recoverer)
 
 	r.Use(chimiddleware.RequestLogger)
+	r.Use(middleware.Recoverer)
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/health", health.Handler(deps.DB))

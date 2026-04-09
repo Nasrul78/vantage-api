@@ -18,6 +18,11 @@ import (
 func setupTestRouter(t *testing.T, buf *bytes.Buffer) *chi.Mux {
 	t.Helper()
 
+	prev := slog.Default()
+	t.Cleanup(func() {
+		slog.SetDefault(prev)
+	})
+
 	logger := slog.New(slog.NewJSONHandler(buf, nil))
 	slog.SetDefault(logger)
 

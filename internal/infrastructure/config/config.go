@@ -33,7 +33,7 @@ func Load() (*Config, error) {
 	cfg.App.AllowedOrigins = strings.Split(getEnv("APP_ALLOWED_ORIGINS", "http://localhost:3000"), ",")
 	for _, origin := range cfg.App.AllowedOrigins {
 		if origin == "*" {
-			panic("AllowedOrigins cannot be '*' when AllowCredentials is true")
+			return nil, fmt.Errorf("allowed origins cannot be '*' when allow credentials is true")
 		}
 	}
 

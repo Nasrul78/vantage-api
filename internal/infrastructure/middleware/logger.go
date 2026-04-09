@@ -20,7 +20,7 @@ func RequestLogger(next http.Handler) http.Handler {
 				"path", r.URL.Path,
 				"status", ww.Status(),
 				"bytes", ww.BytesWritten(),
-				"duration_ms", time.Since(start),
+				"duration_ms", time.Since(start).Milliseconds(),
 				"request_id", middleware.GetReqID(r.Context()),
 				"ip", r.RemoteAddr,
 				"user_agent", r.UserAgent(),

@@ -47,6 +47,8 @@ func serve(srv *http.Server) error {
 		slog.Info("shutdown signal received", "signal", sig)
 	}
 
+	signal.Stop(quit)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
