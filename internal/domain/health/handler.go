@@ -4,12 +4,15 @@ import (
 	"context"
 	"net/http"
 	"time"
-
-	"github.com/nasrul78/vantage/internal/infrastructure/database"
 )
 
+// Pinger defines the interface for checking database connectivity.
+type Pinger interface {
+	Ping(ctx context.Context) error
+}
+
 // Handler returns an http.HandlerFunc that handles health check requests.
-func Handler(db *database.DB) http.HandlerFunc {
+func Handler(db Pinger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
